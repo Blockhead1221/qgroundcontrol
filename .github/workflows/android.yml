@@ -84,10 +84,14 @@ jobs:
       matrix:
         include:
           - host: windows
-            fallback_runner: windows-latest
-            runson_runner: ''
+            arch: win64_msvc2022_64
+            qt_host_path: msvc2022_64
+            shell: pwsh
             primary: false
             emulator: false
+            aqt_source: "git+https://github.com/miurahr/aqtinstall.git@8d961e61720b3c06583517fbc68d57ec0a4e9f95"
+            runson_runner: ""
+            fallback_runner: windows-2022
 
     defaults:
       run:
