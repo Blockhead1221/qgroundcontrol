@@ -82,7 +82,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.build-matrix.outputs.include) }}
+        include:
+          - host: windows
+            fallback_runner: windows-latest
+            runson_runner: ''
+            primary: false
+            emulator: false
 
     defaults:
       run:
@@ -258,18 +263,13 @@ jobs:
           ndk-version: ${{ steps.setup.outputs.android_ndk_full_version }}
           diagnostics-name: ${{ matrix.host }}
 
-      - name: Attest and Upload
+      - name: Upload APK Artifact
         if: ${{ !matrix.emulator }}
-        uses: ./.github/actions/attest-and-upload
+        uses: actions/upload-artifact@v4
         with:
-          artifact-name: ${{ env.PACKAGE }}.apk
-          package-name: ${{ format('{0}-{1}', env.PACKAGE, matrix.host) }}
-          subject-name: ${{ env.PACKAGE }}-${{ matrix.host }}
-          aws-role-arn: ${{ secrets.AWS_ROLE_ARN }}
-          aws-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-distribution-id: ${{ secrets.AWS_DISTRIBUTION_ID }}
-          upload-aws: ${{ matrix.primary }}
+          name: QGroundControl-zh_TW-v5.1.5-${{ matrix.host }}
+          path: ${{ runner.temp }}/build/${{ env.PACKAGE }}.apk
+          retention-days: 14
 
       # Shell conditional, not a `&& x || y` GHA ternary whose `||` arm misfires
       # if the truthy arm ever evaluates falsy. tag -> production; master -> beta.
